@@ -60,9 +60,7 @@
                         <DropShadowEffect BlurRadius="20" Direction="270" ShadowDepth="4" Opacity="0.3" Color="#000000"/>
                     </Setter.Value>
                 </Setter>
-            </Style>
-
-            <!-- Hero Glass Card Style with Accent Border Glow -->
+            </Style>            <!-- Hero Glass Card Style with Accent Border Glow -->
             <Style x:Key="GlassHeroCard" TargetType="Border">
                 <Setter Property="CornerRadius" Value="14"/>
                 <Setter Property="Padding" Value="22"/>
@@ -76,15 +74,7 @@
                         </LinearGradientBrush>
                     </Setter.Value>
                 </Setter>
-                <Setter Property="BorderBrush">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#664CC2FF" Offset="0"/>
-                            <GradientStop Color="#2A9D5BD2" Offset="0.5"/>
-                            <GradientStop Color="#1AFFFFFF" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentHeroBorder}"/>
                 <Setter Property="Effect">
                     <Setter.Value>
                         <DropShadowEffect BlurRadius="28" Direction="270" ShadowDepth="6" Opacity="0.4" Color="#000000"/>
@@ -106,7 +96,7 @@
                                 <Grid>
                                     <!-- Selection indicator bar -->
                                     <Border x:Name="accent" Width="3" Height="20" CornerRadius="2"
-                                            HorizontalAlignment="Left" Background="#4CC2FF" Visibility="Collapsed"/>
+                                            HorizontalAlignment="Left" Background="{DynamicResource AccentCyan}" Visibility="Collapsed"/>
                                     <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>
@@ -143,19 +133,12 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="chip" Property="Background" Value="#1EFFFFFF"/>
-                                    <Setter TargetName="chip" Property="BorderBrush" Value="#404CC2FF"/>
+                                    <Setter TargetName="chip" Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}"/>
                                     <Setter Property="Foreground" Value="#FFFFFF"/>
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="chip" Property="Background">
-                                        <Setter.Value>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                <GradientStop Color="#404CC2FF" Offset="0"/>
-                                                <GradientStop Color="#254CC2FF" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Setter TargetName="chip" Property="BorderBrush" Value="#4CC2FF"/>
+                                    <Setter TargetName="chip" Property="Background" Value="{DynamicResource AccentChoiceChipBg}"/>
+                                    <Setter TargetName="chip" Property="BorderBrush" Value="{DynamicResource AccentCyan}"/>
                                     <Setter Property="Foreground" Value="#FFFFFF"/>
                                     <Setter Property="FontWeight" Value="SemiBold"/>
                                 </Trigger>
@@ -185,11 +168,11 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="bd" Property="Background" Value="#28FFFFFF"/>
-                                    <Setter TargetName="bd" Property="BorderBrush" Value="#664CC2FF"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
                                     <Setter TargetName="bd" Property="Background" Value="#38FFFFFF"/>
-                                    <Setter TargetName="bd" Property="BorderBrush" Value="#4CC2FF"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentCyan}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -199,15 +182,8 @@
 
             <!-- Glass Primary Glow Button -->
             <Style x:Key="GlassPrimaryButton" TargetType="Button">
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#334CC2FF" Offset="0"/>
-                            <GradientStop Color="#1A4CC2FF" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
-                <Setter Property="BorderBrush" Value="#664CC2FF"/>
+                <Setter Property="Background" Value="{DynamicResource AccentPrimaryBtnBg}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Foreground" Value="#FFFFFF"/>
                 <Setter Property="FontSize" Value="13"/>
@@ -224,18 +200,11 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Background">
-                                        <Setter.Value>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                <GradientStop Color="#554CC2FF" Offset="0"/>
-                                                <GradientStop Color="#304CC2FF" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Setter TargetName="bd" Property="BorderBrush" Value="#994CC2FF"/>
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentPrimaryBtnHoverBg}"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBorderStrongBrush}"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="#704CC2FF"/>
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBorderStrongBrush}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -258,7 +227,7 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="bd" Property="Background" Value="#30FFFFFF"/>
-                                    <Setter TargetName="bd" Property="BorderBrush" Value="#4CC2FF"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentCyan}"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
                                     <Setter TargetName="bd" Property="Background" Value="#45FFFFFF"/>
@@ -298,7 +267,7 @@
             <Style x:Key="SectionLabel" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="11"/>
                 <Setter Property="FontWeight" Value="Bold"/>
-                <Setter Property="Foreground" Value="{StaticResource AccentCyan}"/>
+                <Setter Property="Foreground" Value="{DynamicResource AccentCyan}"/>
                 <Setter Property="Margin" Value="0,0,0,8"/>
             </Style>
         </ResourceDictionary>
@@ -337,7 +306,7 @@
         <!-- Ambient Illumination Backdrop (Lighting Orbs) -->
         <Grid IsHitTestVisible="False">
             <!-- Top Right Cyan Glow -->
-            <Ellipse Width="450" Height="450" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-120,-100,0">
+            <Ellipse x:Name="TopRightGlow" Width="450" Height="450" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-120,-100,0">
                 <Ellipse.Fill>
                     <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
                         <GradientStop Color="#2400A3FF" Offset="0"/>
@@ -357,7 +326,7 @@
             </Ellipse>
 
             <!-- Bottom Accent Glow -->
-            <Ellipse Width="550" Height="300" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-150">
+            <Ellipse x:Name="BottomAccentGlow" Width="550" Height="300" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-150">
                 <Ellipse.Fill>
                     <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
                         <GradientStop Color="#160078D4" Offset="0"/>
@@ -481,7 +450,7 @@
                         <!-- Sidebar Footer -->
                         <Border Grid.Row="2" CornerRadius="10" Background="#0CFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" Padding="12,10">
                             <StackPanel>
-                                <TextBlock Text="Running in Tray" FontSize="11" FontWeight="SemiBold" Foreground="#4CC2FF"/>
+                                <TextBlock Text="Running in Tray" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyan}"/>
                                 <TextBlock Text="Close window to keep running in background." FontSize="10.5" Foreground="#888899" Margin="0,2,0,8" TextWrapping="Wrap"/>
                                 <Button Content="View Logs" Style="{StaticResource GlassActionButton}" HorizontalAlignment="Stretch" Padding="8,5" FontSize="11.5" Click="OpenLogs_Click"/>
                             </StackPanel>
@@ -510,8 +479,8 @@
                                     <Grid Grid.Row="0" Margin="0,0,0,14">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="NOW PLAYING" Style="{StaticResource SectionLabel}" Margin="0"/>
-                                            <Border CornerRadius="10" Background="#244CC2FF" Padding="8,2" Margin="10,0,0,0">
-                                                <TextBlock x:Name="LiveAppBadge" Text="Spotify" FontSize="10" FontWeight="SemiBold" Foreground="#4CC2FF"/>
+                                            <Border CornerRadius="10" Background="{DynamicResource AccentGlowBrush}" Padding="8,2" Margin="10,0,0,0">
+                                                <TextBlock x:Name="LiveAppBadge" Text="Spotify" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyan}"/>
                                             </Border>
                                         </StackPanel>
                                         <TextBlock x:Name="LiveStatusText" Text="Live SMTC Stream" HorizontalAlignment="Right" FontSize="11" Foreground="#00E676" VerticalAlignment="Center"/>
@@ -556,7 +525,7 @@
                                             </Button>
                                             <!-- Play / Pause Button -->
                                             <Button x:Name="LivePlayPauseBtn" Style="{StaticResource GlassCircleButton}" Width="42" Height="42"
-                                                    Background="#334CC2FF" BorderBrush="#804CC2FF" ToolTip="Play / Pause" Click="PlayerPlayPause_Click">
+                                                    Background="{DynamicResource AccentGlowMediumBrush}" BorderBrush="{DynamicResource AccentBorderStrongBrush}" ToolTip="Play / Pause" Click="PlayerPlayPause_Click">
                                                 <Path x:Name="LivePlayPauseIcon" Data="M 3,2 L 13,8 L 3,14 Z" Fill="#FFFFFF" Stretch="Uniform" Width="14" Height="14"/>
                                             </Button>
                                             <!-- Next Button -->
@@ -630,6 +599,25 @@
                                 </Border>
                             </Grid>
 
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Card 5: System Accent Color Switch -->
+                                <Border Grid.Column="0" Style="{StaticResource GlassCard}">
+                                    <Grid>
+                                        <StackPanel Margin="0,0,60,0">
+                                            <TextBlock Text="Match Windows Accent" Style="{StaticResource CardHeader}"/>
+                                            <TextBlock Text="Use Windows personalization color (or classic cyan)" Style="{StaticResource CardSubtext}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch x:Name="HomeSystemAccentToggle" HorizontalAlignment="Right" VerticalAlignment="Center" Click="SystemAccentToggle_Click"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
                             <!-- Quick Action Buttons -->
                             <TextBlock Text="SHORTCUTS" Style="{StaticResource SectionLabel}"/>
                             <WrapPanel Margin="0,0,0,14">
@@ -681,7 +669,7 @@
                                                     Background="#24FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" Padding="6,2"
                                                     HorizontalAlignment="Right" VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Border Width="22" Height="22" CornerRadius="4" Background="#4CC2FF" Margin="0,0,6,0">
+                                                    <Border Width="22" Height="22" CornerRadius="4" Background="{DynamicResource AccentCyan}" Margin="0,0,6,0">
                                                         <Path Data="M 8,3 L 8,9 C 7.5,8.8 7,8.6 6,8.6 C 4.5,8.6 3.5,9.5 3.5,10.7 C 3.5,11.8 4.5,12.7 6,12.7 C 7.5,12.7 8.7,11.8 8.7,10.7 L 8.7,5 L 12,5 L 12,3 Z"
                                                               Fill="#000000" Stretch="Uniform" Width="10" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
@@ -736,8 +724,8 @@
                                             <TextBlock Text="Content Opacity" Style="{StaticResource CardHeader}"/>
                                             <TextBlock Text="Controls the transparency of the widget against the taskbar surface" Style="{StaticResource CardSubtext}"/>
                                         </StackPanel>
-                                        <Border CornerRadius="8" Background="#204CC2FF" BorderBrush="#4CC2FF" BorderThickness="1" Padding="10,4" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <TextBlock x:Name="OpacityValue" Text="85%" FontWeight="Bold" FontSize="13" Foreground="#4CC2FF"/>
+                                        <Border CornerRadius="8" Background="{DynamicResource AccentGlowBrush}" BorderBrush="{DynamicResource AccentBorderStrongBrush}" BorderThickness="1" Padding="10,4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <TextBlock x:Name="OpacityValue" Text="85%" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentCyan}"/>
                                         </Border>
                                     </Grid>
                                     <Slider x:Name="OpacitySlider" Minimum="30" Maximum="100" Margin="0,16,0,0"
@@ -759,19 +747,19 @@
                             </Border>
 
                             <!-- Taskbar Setup Recommendation Guide -->
-                            <Border Style="{StaticResource GlassCard}" Background="#124CC2FF" BorderBrush="#334CC2FF">
+                            <Border Style="{StaticResource GlassCard}" Background="{DynamicResource AccentGlowBrush}" BorderBrush="{DynamicResource AccentBorderBrush}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="#244CC2FF" Margin="0,0,14,0" VerticalAlignment="Center">
+                                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="{DynamicResource AccentGlowMediumBrush}" Margin="0,0,14,0" VerticalAlignment="Center">
                                         <Path Data="M 12,2 C 6.5,2 2,6.5 2,12 C 2,17.5 6.5,22 12,22 C 17.5,22 22,17.5 22,12 C 22,6.5 17.5,2 12,2 Z M 13,17 L 11,17 L 11,11 L 13,11 Z M 13,9 L 11,9 L 11,7 L 13,7 Z"
-                                              Fill="#4CC2FF" Stretch="Uniform" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                              Fill="{DynamicResource AccentCyan}" Stretch="Uniform" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                                        <TextBlock Text="RECOMMENDED TASKBAR SETUP" FontSize="11" FontWeight="Bold" Foreground="#4CC2FF"/>
+                                        <TextBlock Text="RECOMMENDED TASKBAR SETUP" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentCyan}"/>
                                         <TextBlock x:Name="DockRecommendationText" FontSize="12.5" Foreground="#E0E0EA" Margin="0,3,0,0" TextWrapping="Wrap"
                                                    Text="For the best experience when docking Near Start Button (Left), keep your Windows Taskbar icons Centered. This leaves the entire left side open for the media widget."/>
                                     </StackPanel>
@@ -953,6 +941,17 @@
                                 </StackPanel>
                             </Border>
 
+                            <!-- System Theme Accent Card -->
+                            <Border Style="{StaticResource GlassCard}">
+                                <Grid>
+                                    <StackPanel Margin="0,0,60,0">
+                                        <TextBlock Text="Match Windows Accent Color" Style="{StaticResource CardHeader}"/>
+                                        <TextBlock Text="Dynamically tint dashboard accents, glows, and badges to match your Windows personalization theme (or toggle off for classic cyan)" Style="{StaticResource CardSubtext}"/>
+                                    </StackPanel>
+                                    <ui:ToggleSwitch x:Name="SystemAccentToggle" HorizontalAlignment="Right" VerticalAlignment="Center" Click="SystemAccentToggle_Click"/>
+                                </Grid>
+                            </Border>
+
                             <!-- Start with Windows Card -->
                             <Border Style="{StaticResource GlassCard}">
                                 <Grid>
@@ -1020,7 +1019,7 @@
 
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="Echo Flyout" FontSize="19" FontWeight="Bold" Foreground="#FFFFFF"/>
-                                        <TextBlock x:Name="VersionText" Text="Version 1.0.0" FontSize="12" Foreground="#4CC2FF" Margin="0,2,0,0"/>
+                                        <TextBlock x:Name="VersionText" Text="Version 1.0.0" FontSize="12" Foreground="{DynamicResource AccentCyan}" Margin="0,2,0,0"/>
                                         <TextBlock Text="A Windows 11 media controller that docks flush into the taskbar — album art, track info, and transport controls drawn directly onto the bar."
                                                    FontSize="12.5" Foreground="#B0B0C0" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
@@ -1082,10 +1081,10 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18"
-                                            Background="#154CC2FF" BorderBrush="#354CC2FF" BorderThickness="1"
+                                            Background="{DynamicResource AccentGlowBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
                                             Margin="0,0,14,0">
                                         <Path Data="M 12,12 C 14.21,12 16,10.21 16,8 C 16,5.79 14.21,4 12,4 C 9.79,4 8,5.79 8,8 C 8,10.21 9.79,12 12,12 Z M 12,14 C 9.33,14 4,15.34 4,18 L 4,20 L 20,20 L 20,18 C 20,15.34 14.67,14 12,14 Z"
-                                              Fill="#4CC2FF" Stretch="Uniform" Width="15" Height="15"
+                                              Fill="{DynamicResource AccentCyan}" Stretch="Uniform" Width="15" Height="15"
                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">

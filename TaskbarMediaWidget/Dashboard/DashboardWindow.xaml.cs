@@ -40,6 +40,8 @@ public partial class DashboardWindow : Wpf.Ui.Controls.FluentWindow
         _testFlyoutAction = testFlyoutAction;
 
         InitializeComponent();
+        ApplySystemAccent();
+        SystemThemeHelper.AccentColorChanged += OnAccentColorChanged;
         LoadFromSettings();
 
         // Dark mode must be set before the window is first composited, otherwise DWM frosts the
@@ -65,11 +67,57 @@ public partial class DashboardWindow : Wpf.Ui.Controls.FluentWindow
 
         Closed += (_, _) =>
         {
+            SystemThemeHelper.AccentColorChanged -= OnAccentColorChanged;
             if (_mediaService != null)
             {
                 _mediaService.MediaChanged -= OnMediaChanged;
             }
         };
+    }
+
+    private void OnAccentColorChanged(object? sender, Color color)
+    {
+        if (_settings.UseSystemAccentColor)
+        {
+            Dispatcher.Invoke(ApplySystemAccent);
+        }
+    }
+
+    private void ApplySystemAccent()
+    {
+        Color accent = _settings.UseSystemAccentColor
+            ? SystemThemeHelper.GetAccentColor()
+            : SystemThemeHelper.DefaultCyan;
+
+        SystemThemeHelper.ApplyAccentToResources(Resources, accent);
+
+        if (TopRightGlow != null)
+        {
+            TopRightGlow.Fill = new RadialGradientBrush(
+                Color.FromArgb(0x28, accent.R, accent.G, accent.B),
+                Color.FromArgb(0x00, accent.R, accent.G, accent.B));
+        }
+
+        if (BottomAccentGlow != null)
+        {
+            BottomAccentGlow.Fill = new RadialGradientBrush(
+                Color.FromArgb(0x18, accent.R, accent.G, accent.B),
+                Color.FromArgb(0x00, accent.R, accent.G, accent.B));
+        }
+    }
+
+    private void SystemAccentToggle_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+
+        bool isChecked = (sender as Wpf.Ui.Controls.ToggleSwitch)?.IsChecked ?? true;
+        _settings.UseSystemAccentColor = isChecked;
+        _settings.Save();
+
+        SystemAccentToggle.IsChecked = isChecked;
+        HomeSystemAccentToggle.IsChecked = isChecked;
+
+        ApplySystemAccent();
     }
 
     private void LoadFromSettings()
@@ -84,6 +132,9 @@ public partial class DashboardWindow : Wpf.Ui.Controls.FluentWindow
 
         IdleAnimationToggle.IsChecked = _settings.IdleAnimationEnabled;
         HomeIdleToggle.IsChecked = _settings.IdleAnimationEnabled;
+
+        SystemAccentToggle.IsChecked = _settings.UseSystemAccentColor;
+        HomeSystemAccentToggle.IsChecked = _settings.UseSystemAccentColor;
 
         FilterAdsToggle.IsChecked = _settings.FilterIncidentalAudio;
 

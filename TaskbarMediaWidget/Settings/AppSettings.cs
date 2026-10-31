@@ -52,6 +52,9 @@ public sealed class AppSettings
     /// <summary>null = follow the primary monitor; otherwise "{x},{y}" — the monitor's top-left corner in virtual-desktop coordinates (matches Electron's screen.getAllDisplays() bounds).</summary>
     public string? TargetMonitorKey { get; set; }
 
+    /// <summary>Use Windows system accent color in the dashboard instead of the default cyan.</summary>
+    public bool UseSystemAccentColor { get; set; } = true;
+
     public static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "TaskbarMediaWidget", "settings.json");
