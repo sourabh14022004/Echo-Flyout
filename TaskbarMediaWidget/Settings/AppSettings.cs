@@ -108,5 +108,6 @@ public sealed class AppSettings
         FilterIncidentalAudio = other.FilterIncidentalAudio;
         MinimumTrackSeconds = other.MinimumTrackSeconds;
         TargetMonitorKey = other.TargetMonitorKey;
+        UseSystemAccentColor = other.UseSystemAccentColor;
     }
 }

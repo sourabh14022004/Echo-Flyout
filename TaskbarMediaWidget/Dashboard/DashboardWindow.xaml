@@ -459,8 +459,17 @@
                 </Border>
 
                 <!-- Page Content Area -->
+                <!--
+                    PanningMode="VerticalFirst": lets the WM_POINTER-based input stack (enabled via
+                    App.config EnablePointerSupport) deliver native Windows inertia scrolling for
+                    precision touchpads — same pipeline as Edge / Explorer / Settings.
+                    SmoothScroll.IsEnabled keeps discrete mouse-wheel scrolling smooth on plain mice.
+                -->
                 <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="20,0,24,20"
-                              dash:SmoothScroll.IsEnabled="True" CanContentScroll="False">
+                              CanContentScroll="False"
+                              PanningMode="VerticalFirst"
+                              HorizontalScrollBarVisibility="Disabled"
+                              dash:SmoothScroll.IsEnabled="True">
                     <Grid>
                         <!-- ==================== PAGE 0: HOME ==================== -->
                         <StackPanel x:Name="PageHome">

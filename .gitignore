@@ -1,6 +1,7 @@
 # Build results
 [Bb]in/
 [Oo]bj/
+[Pp]ublish/
 
 # Visual Studio / Rider / IDE cache
 .vs/

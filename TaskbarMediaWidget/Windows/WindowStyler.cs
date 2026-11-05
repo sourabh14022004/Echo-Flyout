@@ -20,9 +20,9 @@ namespace TaskbarMediaWidget.Windows;
 internal static class WindowStyler
 {
     private const int GWL_EXSTYLE = -20;
-    private const int GWL_HWNDPARENT = -8;
     private const int WS_EX_TOOLWINDOW = 0x00000080;
     private const int WS_EX_APPWINDOW = 0x00040000;
+    private const int WS_EX_NOACTIVATE = 0x08000000;
 
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
@@ -61,7 +61,7 @@ internal static class WindowStyler
     private const uint SWP_NOMOVE = 0x0002;
     private const uint SWP_NOACTIVATE = 0x0010;
 
-    /// <summary>Marks the window as a tool window so it never shows up in Alt+Tab or as its own taskbar icon.</summary>
+    /// <summary>Marks the window as a non-activating tool window so it never shows in Alt+Tab, never takes taskbar space, and never steals focus on click.</summary>
     public static void MakeToolWindow(Window window)
     {
         IntPtr hwnd = new WindowInteropHelper(window).Handle;
@@ -69,28 +69,20 @@ internal static class WindowStyler
 
         int exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
         exStyle |= WS_EX_TOOLWINDOW;
+        exStyle |= WS_EX_NOACTIVATE;
         exStyle &= ~WS_EX_APPWINDOW;
         SetWindowLong(hwnd, GWL_EXSTYLE, exStyle);
     }
 
     /// <summary>
-    /// Owns the window by the given taskbar HWND (so DWM keeps its z-order tied to the taskbar's,
-    /// e.g. during "show desktop") and re-asserts topmost without stealing focus or moving it —
-    /// call this after every reposition.
+    /// Re-asserts topmost z-order without stealing focus or moving the window.
+    /// Never sets cross-process ownership (e.g. GWL_HWNDPARENT to Explorer), which would attach thread
+    /// input queues to explorer.exe and cause keyboard/trackpad desynchronization, sticky keys, and pointer glitches.
     /// </summary>
-    public static void PinAboveTaskbar(Window window, IntPtr taskbarHwnd)
+    public static void PinAboveTaskbar(Window window, IntPtr taskbarHwnd = default)
     {
         IntPtr hwnd = new WindowInteropHelper(window).Handle;
-        if (hwnd == IntPtr.Zero || taskbarHwnd == IntPtr.Zero) return;
-
-        if (IntPtr.Size == 8)
-        {
-            SetWindowLongPtr64(hwnd, GWL_HWNDPARENT, taskbarHwnd);
-        }
-        else
-        {
-            SetWindowLong(hwnd, GWL_HWNDPARENT, taskbarHwnd.ToInt32());
-        }
+        if (hwnd == IntPtr.Zero) return;
 
         SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
     }

@@ -128,12 +128,12 @@ public sealed class TaskbarTracker : IDisposable
         _resolveTargetMonitor = resolveTargetMonitor;
         _winEventProc = OnWinEvent;
         _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = PollInterval };
-        _timer.Tick += (_, _) => Refresh();
+        _timer.Tick += (_, _) => Refresh(fromWinEvent: false);
     }
 
     public void Start()
     {
-        Refresh();
+        Refresh(fromWinEvent: true);
         EnsureHook();
         _timer.Start();
     }
@@ -151,7 +151,7 @@ public sealed class TaskbarTracker : IDisposable
     {
         // Explorer's process hosts many windows; only react to top-level taskbar-shaped ones.
         if (idObject != 0 /* OBJID_WINDOW */) return;
-        Refresh();
+        Refresh(fromWinEvent: true);
     }
 
     private void EnsureHook()
@@ -189,7 +189,7 @@ public sealed class TaskbarTracker : IDisposable
         _hookedExplorerHwnd = IntPtr.Zero;
     }
 
-    private void Refresh()
+    private void Refresh(bool fromWinEvent = true)
     {
         EnsureHook(); // self-heals across explorer.exe restarts
 
@@ -200,20 +200,24 @@ public sealed class TaskbarTracker : IDisposable
         if (taskbarHwnd == IntPtr.Zero)
         {
             PublishIfChanged(null);
-            Refreshed?.Invoke(this, null);
+            if (fromWinEvent) Refreshed?.Invoke(this, null);
             return;
         }
 
         var info = QueryTaskbar(taskbarHwnd, targetMonitor);
-        PublishIfChanged(info);
-        Refreshed?.Invoke(this, info);
+        bool changed = PublishIfChanged(info);
+        if (fromWinEvent || changed)
+        {
+            Refreshed?.Invoke(this, info);
+        }
     }
 
-    private void PublishIfChanged(TaskbarInfo? info)
+    private bool PublishIfChanged(TaskbarInfo? info)
     {
-        if (info == _last) return;
+        if (info == _last) return false;
         _last = info;
         TaskbarChanged?.Invoke(this, info);
+        return true;
     }
 
     /// <summary>

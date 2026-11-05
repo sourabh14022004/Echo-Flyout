@@ -12,6 +12,7 @@
         ShowInTaskbar="False"
         WindowStartupLocation="Manual"
         Topmost="True"
+        Focusable="False"
         ShowActivated="False">
     <!-- AllowsTransparency="True" + a transparent background is WPF's standard layered-window
          transparency, and it's what makes the widget blend into the taskbar: no card, no surface
@@ -27,6 +28,7 @@
         <SolidColorBrush x:Key="WidgetPressedBrush" Color="#4DFFFFFF"/>
 
         <Style x:Key="TransportButtonStyle" TargetType="Button">
+            <Setter Property="Focusable" Value="False"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Width" Value="26"/>
@@ -54,8 +56,9 @@
     </Window.Resources>
 
     <!-- RootBorder is purely the show/hide fade host now — no background, no corners, nothing
-         that would read as a separate surface sitting on top of the taskbar. -->
-    <Border x:Name="RootBorder" Background="Transparent" Padding="10,0" Opacity="0">
+         that would read as a separate surface sitting on top of the taskbar. Background is null
+         so transparent padding passes clicks directly through to the taskbar. -->
+    <Border x:Name="RootBorder" Background="{x:Null}" Padding="10,0" Opacity="0">
         <Border.Resources>
             <Storyboard x:Key="FadeInStoryboard">
                 <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>

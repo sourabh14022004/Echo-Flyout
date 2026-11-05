@@ -251,7 +251,7 @@ public partial class MainWindow : Window
         }
 
         PositionForTaskbar(info);
-        WindowStyler.PinAboveTaskbar(this, info.Hwnd);
+        WindowStyler.PinAboveTaskbar(this);
         UpdateWindowVisibility();
     }
 
@@ -264,7 +264,7 @@ public partial class MainWindow : Window
     private void ReassertZOrder(TaskbarInfo? info)
     {
         if (!_windowCurrentlyVisible || info is not { IsVisible: true }) return;
-        WindowStyler.PinAboveTaskbar(this, info.Hwnd);
+        WindowStyler.PinAboveTaskbar(this);
     }
 
     private void PositionForTaskbar(TaskbarInfo info)
