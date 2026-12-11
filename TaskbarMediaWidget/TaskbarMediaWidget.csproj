@@ -13,7 +13,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TaskbarMediaWidget</RootNamespace>
-    <AssemblyName>TaskbarMediaWidget</AssemblyName>
+    <AssemblyName>Echo Flyout</AssemblyName>
     <Platforms>x64;ARM64</Platforms>
     <Product>Echo Flyout</Product>
     <AssemblyTitle>Echo Flyout</AssemblyTitle>
