@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -27,6 +30,10 @@ public sealed class TaskbarTracker : IDisposable
     // REORDER is the one that fires on Win+D, when the shell reshuffles the z-order.
     private const uint EVENT_OBJECT_SHOW = 0x8002;
     private const uint EVENT_OBJECT_LOCATIONCHANGE = 0x800B;
+    private const uint EVENT_SYSTEM_FOREGROUND = 0x0003;
+    private const uint EVENT_SYSTEM_CAPTUREEND = 0x0009;
+    private const uint EVENT_SYSTEM_MINIMIZESTART = 0x0016;
+    private const uint EVENT_SYSTEM_MINIMIZEEND = 0x0017;
     private const uint WINEVENT_OUTOFCONTEXT = 0x0000;
 
     // An auto-hidden taskbar slides almost entirely off-screen, leaving a sliver. If this little
@@ -34,7 +41,7 @@ public sealed class TaskbarTracker : IDisposable
     // it isn't really showing.
     private const int VisibleThresholdPx = 4;
 
-    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct RECT
@@ -75,21 +82,13 @@ public sealed class TaskbarTracker : IDisposable
     private static extern bool IsWindowVisible(IntPtr hWnd);
 
     [DllImport("user32.dll")]
-    private static extern IntPtr WindowFromPoint(POINT point);
+    private static extern IntPtr GetForegroundWindow();
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetAncestor(IntPtr hWnd, uint gaFlags);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 
     [DllImport("kernel32.dll")]
     private static extern uint GetCurrentProcessId();
-
-    private const uint GA_ROOT = 2;
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct POINT
-    {
-        public int X, Y;
-    }
 
     private delegate void WinEventDelegate(IntPtr hWinEventHook, uint eventType, IntPtr hwnd,
         int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
@@ -114,8 +113,11 @@ public sealed class TaskbarTracker : IDisposable
     private readonly Func<IntPtr> _resolveTargetMonitor;
     private readonly DispatcherTimer _timer;
     private readonly WinEventDelegate _winEventProc;
+    private readonly WinEventDelegate _globalWinEventProc;
 
     private IntPtr _hook = IntPtr.Zero;
+    private IntPtr _globalHook = IntPtr.Zero;
+    private IntPtr _minimizeHook = IntPtr.Zero;
     private IntPtr _hookedExplorerHwnd = IntPtr.Zero;
     private TaskbarInfo? _last;
 
@@ -127,6 +129,7 @@ public sealed class TaskbarTracker : IDisposable
     {
         _resolveTargetMonitor = resolveTargetMonitor;
         _winEventProc = OnWinEvent;
+        _globalWinEventProc = OnGlobalWinEvent;
         _timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = PollInterval };
         _timer.Tick += (_, _) => Refresh(fromWinEvent: false);
     }
@@ -135,6 +138,7 @@ public sealed class TaskbarTracker : IDisposable
     {
         Refresh(fromWinEvent: true);
         EnsureHook();
+        EnsureGlobalHooks();
         _timer.Start();
     }
 
@@ -142,6 +146,7 @@ public sealed class TaskbarTracker : IDisposable
     {
         _timer.Stop();
         RemoveHook();
+        RemoveGlobalHooks();
     }
 
     public void Dispose() => Stop();
@@ -149,9 +154,47 @@ public sealed class TaskbarTracker : IDisposable
     private void OnWinEvent(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild,
         uint dwEventThread, uint dwmsEventTime)
     {
-        // Explorer's process hosts many windows; only react to top-level taskbar-shaped ones.
-        if (idObject != 0 /* OBJID_WINDOW */) return;
+        // React to all Explorer taskbar events (including child elements and icon clicks)
         Refresh(fromWinEvent: true);
+    }
+
+    private void OnGlobalWinEvent(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild,
+        uint dwEventThread, uint dwmsEventTime)
+    {
+        // React to foreground/capture changes globally (e.g. clicking taskbar or switching windows)
+        Refresh(fromWinEvent: true);
+    }
+
+    private void EnsureGlobalHooks()
+    {
+        if (_globalHook == IntPtr.Zero)
+        {
+            _globalHook = SetWinEventHook(
+                EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_CAPTUREEND,
+                IntPtr.Zero, _globalWinEventProc, 0, 0, WINEVENT_OUTOFCONTEXT);
+        }
+
+        if (_minimizeHook == IntPtr.Zero)
+        {
+            _minimizeHook = SetWinEventHook(
+                EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND,
+                IntPtr.Zero, _globalWinEventProc, 0, 0, WINEVENT_OUTOFCONTEXT);
+        }
+    }
+
+    private void RemoveGlobalHooks()
+    {
+        if (_globalHook != IntPtr.Zero)
+        {
+            UnhookWinEvent(_globalHook);
+            _globalHook = IntPtr.Zero;
+        }
+
+        if (_minimizeHook != IntPtr.Zero)
+        {
+            UnhookWinEvent(_minimizeHook);
+            _minimizeHook = IntPtr.Zero;
+        }
     }
 
     private void EnsureHook()
@@ -200,16 +243,13 @@ public sealed class TaskbarTracker : IDisposable
         if (taskbarHwnd == IntPtr.Zero)
         {
             PublishIfChanged(null);
-            if (fromWinEvent) Refreshed?.Invoke(this, null);
+            Refreshed?.Invoke(this, null);
             return;
         }
 
         var info = QueryTaskbar(taskbarHwnd, targetMonitor);
-        bool changed = PublishIfChanged(info);
-        if (fromWinEvent || changed)
-        {
-            Refreshed?.Invoke(this, info);
-        }
+        PublishIfChanged(info);
+        Refreshed?.Invoke(this, info);
     }
 
     private bool PublishIfChanged(TaskbarInfo? info)
@@ -283,7 +323,7 @@ public sealed class TaskbarTracker : IDisposable
             || VisibleThickness(bounds, monitor, edge) <= VisibleThresholdPx;
 
         // Only worth hit-testing the bar's location if it's on screen in the first place.
-        bool isObscured = !isCollapsed && IsTaskbarObscured(taskbarHwnd, bounds);
+        bool isObscured = !isCollapsed && IsTaskbarObscured(taskbarHwnd, monitor, bounds);
 
         return new TaskbarInfo(taskbarHwnd, monitor, bounds, edge, autoHideEnabled, isCollapsed, isObscured);
     }
@@ -300,38 +340,80 @@ public sealed class TaskbarTracker : IDisposable
         return edge is TaskbarEdge.Top or TaskbarEdge.Bottom ? visible.Height : visible.Width;
     }
 
-    /// <summary>
-    /// Whether something is covering the taskbar (a fullscreen video, a game, any topmost window).
-    ///
-    /// Asks the question directly — "what window is actually on screen at the middle of the bar?"
-    /// — rather than trying to infer it. Heuristics for this are unreliable in both directions:
-    /// comparing the foreground window's rect to the monitor false-positives on merely *maximized*
-    /// windows (Windows inflates their rect by the invisible resize border), and
-    /// SHQueryUserNotificationState reports fullscreen for borderless-fullscreen editors that
-    /// aren't covering the bar at all. Hit-testing the bar's own location has neither problem and
-    /// covers every cause of occlusion with one check.
-    /// </summary>
-    private static bool IsTaskbarObscured(IntPtr taskbarHwnd, Rect taskbarBounds)
+    private static readonly HashSet<string> ShellProcessNames = new(StringComparer.OrdinalIgnoreCase)
     {
-        var midpoint = new POINT
-        {
-            X = (int)(taskbarBounds.Left + taskbarBounds.Width / 2),
-            Y = (int)(taskbarBounds.Top + taskbarBounds.Height / 2)
-        };
+        "explorer",
+        "StartMenuExperienceHost",
+        "SearchHost",
+        "SearchApp",
+        "SearchUI",
+        "ShellExperienceHost",
+        "WindowsShellExperienceHost",
+        "TextInputHost",
+        "SystemSettings",
+        "SystemSettingsAdminFlows",
+        "Widgets",
+        "TaskbarMediaWidget"
+    };
 
-        IntPtr atPoint = WindowFromPoint(midpoint);
-        if (atPoint == IntPtr.Zero) return true;
+    private static bool IsShellProcess(string name)
+    {
+        if (ShellProcessNames.Contains(name)) return true;
+        if (name.StartsWith("Search", StringComparison.OrdinalIgnoreCase)) return true;
+        if (name.StartsWith("StartMenu", StringComparison.OrdinalIgnoreCase)) return true;
+        if (name.StartsWith("ShellExperience", StringComparison.OrdinalIgnoreCase)) return true;
+        if (name.StartsWith("Widgets", StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
 
-        IntPtr root = GetAncestor(atPoint, GA_ROOT);
-        if (root == taskbarHwnd) return false;
+    /// <summary>
+    /// Whether something is covering the taskbar (e.g. a fullscreen game or video player).
+    /// Checks whether the foreground window is fullscreen and physically covers the taskbar bounds.
+    /// Windows shell components (Start Menu, Search, Quick Settings, Widgets, etc.) are explicitly excluded.
+    /// </summary>
+    private static bool IsTaskbarObscured(IntPtr taskbarHwnd, IntPtr monitor, Rect taskbarBounds)
+    {
+        IntPtr fg = GetForegroundWindow();
+        if (fg == IntPtr.Zero || fg == taskbarHwnd) return false;
 
-        // Win11 hosts the bar's buttons in XAML-island windows that aren't children of
-        // Shell_TrayWnd, so also accept anything belonging to the taskbar's own process — and to
-        // ours, since our widget sits on the bar and would otherwise report the bar as covered.
-        GetWindowThreadProcessId(root, out uint rootPid);
+        if (!IsWindowVisible(fg)) return false;
+
+        GetWindowThreadProcessId(fg, out uint fgPid);
         GetWindowThreadProcessId(taskbarHwnd, out uint taskbarPid);
+        if (fgPid == taskbarPid || fgPid == GetCurrentProcessId()) return false;
 
-        return rootPid != taskbarPid && rootPid != GetCurrentProcessId();
+        try
+        {
+            using var proc = Process.GetProcessById((int)fgPid);
+            if (IsShellProcess(proc.ProcessName)) return false;
+        }
+        catch
+        {
+            return false;
+        }
+
+        var sb = new StringBuilder(256);
+        GetClassName(fg, sb, sb.Capacity);
+        string className = sb.ToString();
+        if (className is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")
+        {
+            return false;
+        }
+
+        if (!GetWindowRect(fg, out RECT r)) return false;
+
+        Rect monBounds = DisplayManager.GetMonitorBoundsPhysical(monitor);
+        if (monBounds.IsEmpty) return false;
+
+        bool coversMonitor = r.Left <= monBounds.Left &&
+                             r.Top <= monBounds.Top &&
+                             r.Right >= monBounds.Right &&
+                             r.Bottom >= monBounds.Bottom;
+
+        if (!coversMonitor) return false;
+
+        Rect fgBounds = new(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
+        return fgBounds.Contains(taskbarBounds);
     }
 
     /// <summary>

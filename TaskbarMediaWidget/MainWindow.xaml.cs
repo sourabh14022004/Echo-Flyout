@@ -251,7 +251,7 @@ public partial class MainWindow : Window
         }
 
         PositionForTaskbar(info);
-        WindowStyler.PinAboveTaskbar(this);
+        WindowStyler.PinAboveTaskbar(this, info.Hwnd);
         UpdateWindowVisibility();
     }
 
@@ -264,7 +264,7 @@ public partial class MainWindow : Window
     private void ReassertZOrder(TaskbarInfo? info)
     {
         if (!_windowCurrentlyVisible || info is not { IsVisible: true }) return;
-        WindowStyler.PinAboveTaskbar(this);
+        WindowStyler.PinAboveTaskbar(this, info.Hwnd);
     }
 
     private void PositionForTaskbar(TaskbarInfo info)
@@ -437,6 +437,7 @@ public partial class MainWindow : Window
         {
             Logger.Log($"UpdateWindowVisibility: showing at Left={Left} Top={Top} Width={Width} Height={Height} ActualWidth={ActualWidth} ActualHeight={ActualHeight}");
             if (!IsVisible) Show();
+            WindowStyler.PinAboveTaskbar(this, _lastTaskbarInfo?.Hwnd ?? IntPtr.Zero);
             BeginStoryboard("FadeInStoryboard");
             if (_idleBannerActive) IdleBanner.Start();
 

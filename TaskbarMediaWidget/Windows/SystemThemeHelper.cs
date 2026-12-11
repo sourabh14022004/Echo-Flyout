@@ -146,6 +146,31 @@ public static class SystemThemeHelper
         };
         primaryBtnHoverBg.Freeze();
 
+        // ToggleSwitch brushes (fixes WPF-UI bug where ToggleSwitchFillOnPointerOver and
+        // ToggleSwitchFillOnPressed default to completely transparent #00FFFFFF in dark mode).
+        var accentHover = Color.FromArgb(
+            255,
+            (byte)Math.Clamp((int)(accent.R + (255 - accent.R) * 0.18), 0, 255),
+            (byte)Math.Clamp((int)(accent.G + (255 - accent.G) * 0.18), 0, 255),
+            (byte)Math.Clamp((int)(accent.B + (255 - accent.B) * 0.18), 0, 255));
+        var solidHover = new SolidColorBrush(accentHover);
+        solidHover.Freeze();
+
+        var accentPressed = Color.FromArgb(
+            255,
+            (byte)Math.Clamp((int)(accent.R * 0.85), 0, 255),
+            (byte)Math.Clamp((int)(accent.G * 0.85), 0, 255),
+            (byte)Math.Clamp((int)(accent.B * 0.85), 0, 255));
+        var solidPressed = new SolidColorBrush(accentPressed);
+        solidPressed.Freeze();
+
+        var toggleStrokeOff = new SolidColorBrush(Color.FromArgb(0x8B, 0xFF, 0xFF, 0xFF));
+        toggleStrokeOff.Freeze();
+        var toggleStrokeOffHover = new SolidColorBrush(Color.FromArgb(0xD8, 0xFF, 0xFF, 0xFF));
+        toggleStrokeOffHover.Freeze();
+        var toggleFillOffHover = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
+        toggleFillOffHover.Freeze();
+
         res["AccentCyan"] = solid;
         res["AccentBrush"] = solid;
         res["AccentGlowBrush"] = glow15;
@@ -157,5 +182,31 @@ public static class SystemThemeHelper
         res["AccentPrimaryBtnBg"] = primaryBtnBg;
         res["AccentPrimaryBtnHoverBg"] = primaryBtnHoverBg;
         res["AccentColor"] = accent;
+
+        res["ToggleSwitchFillOn"] = solid;
+        res["ToggleSwitchFillOnPointerOver"] = solidHover;
+        res["ToggleSwitchFillOnPressed"] = solidPressed;
+        res["ToggleSwitchStrokeOn"] = solid;
+        res["ToggleSwitchStrokeOnPointerOver"] = solidHover;
+        res["ToggleSwitchStrokeOnPressed"] = solidPressed;
+        res["ToggleSwitchStrokeOff"] = toggleStrokeOff;
+        res["ToggleSwitchStrokeOffPointerOver"] = toggleStrokeOffHover;
+        res["ToggleSwitchFillOffPointerOver"] = toggleFillOffHover;
+
+        if (System.Windows.Application.Current != null &&
+            System.Windows.Application.Current.Resources != null &&
+            System.Windows.Application.Current.Resources != res)
+        {
+            var appRes = System.Windows.Application.Current.Resources;
+            appRes["ToggleSwitchFillOn"] = solid;
+            appRes["ToggleSwitchFillOnPointerOver"] = solidHover;
+            appRes["ToggleSwitchFillOnPressed"] = solidPressed;
+            appRes["ToggleSwitchStrokeOn"] = solid;
+            appRes["ToggleSwitchStrokeOnPointerOver"] = solidHover;
+            appRes["ToggleSwitchStrokeOnPressed"] = solidPressed;
+            appRes["ToggleSwitchStrokeOff"] = toggleStrokeOff;
+            appRes["ToggleSwitchStrokeOffPointerOver"] = toggleStrokeOffHover;
+            appRes["ToggleSwitchFillOffPointerOver"] = toggleFillOffHover;
+        }
     }
 }

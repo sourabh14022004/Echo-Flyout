@@ -44,6 +44,9 @@ internal static class WindowStyler
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
 
@@ -57,8 +60,11 @@ internal static class WindowStyler
     }
 
     private static readonly IntPtr HWND_TOPMOST = new(-1);
+    private static readonly IntPtr HWND_NOTOPMOST = new(-2);
+    private const uint GW_HWNDPREV = 3;
     private const uint SWP_NOSIZE = 0x0001;
     private const uint SWP_NOMOVE = 0x0002;
+    private const uint SWP_NOREDRAW = 0x0008;
     private const uint SWP_NOACTIVATE = 0x0010;
 
     /// <summary>Marks the window as a non-activating tool window so it never shows in Alt+Tab, never takes taskbar space, and never steals focus on click.</summary>
@@ -75,7 +81,7 @@ internal static class WindowStyler
     }
 
     /// <summary>
-    /// Re-asserts topmost z-order without stealing focus or moving the window.
+    /// Re-asserts topmost z-order above the taskbar without stealing focus or moving the window.
     /// Never sets cross-process ownership (e.g. GWL_HWNDPARENT to Explorer), which would attach thread
     /// input queues to explorer.exe and cause keyboard/trackpad desynchronization, sticky keys, and pointer glitches.
     /// </summary>
@@ -84,7 +90,31 @@ internal static class WindowStyler
         IntPtr hwnd = new WindowInteropHelper(window).Handle;
         if (hwnd == IntPtr.Zero) return;
 
+        if (taskbarHwnd != IntPtr.Zero && IsWindowAbove(hwnd, taskbarHwnd))
+        {
+            return;
+        }
+
         SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
+
+        // Windows can ignore a plain HWND_TOPMOST call when the window already has WS_EX_TOPMOST.
+        // If it is still below the taskbar, toggle NOTOPMOST -> TOPMOST to force z-order re-insertion.
+        if (taskbarHwnd != IntPtr.Zero && !IsWindowAbove(hwnd, taskbarHwnd))
+        {
+            SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOREDRAW);
+            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
+        }
+    }
+
+    private static bool IsWindowAbove(IntPtr hwnd, IntPtr targetHwnd)
+    {
+        IntPtr current = GetWindow(targetHwnd, GW_HWNDPREV);
+        for (int i = 0; current != IntPtr.Zero && i < 128; i++)
+        {
+            if (current == hwnd) return true;
+            current = GetWindow(current, GW_HWNDPREV);
+        }
+        return false;
     }
 
     /// <summary>

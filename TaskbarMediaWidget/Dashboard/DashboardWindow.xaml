@@ -33,6 +33,25 @@
             <SolidColorBrush x:Key="TextSecondary" Color="#A2A2AD"/>
             <SolidColorBrush x:Key="TextTertiary" Color="#71717A"/>
 
+            <!-- ToggleSwitch Brushes: Fixes WPF-UI dark theme bug where hover/pressed brushes default to #00FFFFFF (transparent) -->
+            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#4CC2FF"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#6FCEFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#3C9BCC"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#4CC2FF"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#6FCEFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#3C9BCC"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#8BFFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#D8FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#14FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#22FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#12FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FF000000"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FF000000"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FF000000"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#C5FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#FFFFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#C5FFFFFF"/>
+
             <!-- Frosted Glass Card Style -->
             <Style x:Key="GlassCard" TargetType="Border">
                 <Setter Property="CornerRadius" Value="12"/>
@@ -459,16 +478,9 @@
                 </Border>
 
                 <!-- Page Content Area -->
-                <!--
-                    PanningMode="VerticalFirst": lets the WM_POINTER-based input stack (enabled via
-                    App.config EnablePointerSupport) deliver native Windows inertia scrolling for
-                    precision touchpads — same pipeline as Edge / Explorer / Settings.
-                    SmoothScroll.IsEnabled keeps discrete mouse-wheel scrolling smooth on plain mice.
-                -->
                 <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="20,0,24,20"
-                              CanContentScroll="False"
-                              PanningMode="VerticalFirst"
                               HorizontalScrollBarVisibility="Disabled"
+                              PanningMode="VerticalFirst"
                               dash:SmoothScroll.IsEnabled="True">
                     <Grid>
                         <!-- ==================== PAGE 0: HOME ==================== -->

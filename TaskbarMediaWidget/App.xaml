@@ -2,5 +2,23 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnExplicitShutdown">
-    <Application.Resources />
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Global fallback ToggleSwitch Brushes: prevents WPF-UI dark theme transparent hover glitch -->
+            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#4CC2FF"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#6FCEFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#3C9BCC"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#4CC2FF"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#6FCEFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#3C9BCC"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#8BFFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#D8FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#14FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#22FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FF000000"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FF000000"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#C5FFFFFF"/>
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#FFFFFFFF"/>
+        </ResourceDictionary>
+    </Application.Resources>
 </Application>

@@ -90,6 +90,14 @@ public static class SmoothScroll
     /// </summary>
     private const long ContinuousStreamMs = 50;
 
+    /// <summary>
+    /// Pixels scrolled per 120 delta units for high-resolution / precision touchpad
+    /// streams. Kept independent of <c>WheelScrollLines</c> (a mouse-wheel setting)
+    /// because Windows already bakes the user's Touchpad Scroll Speed and
+    /// Accelerated Scrolling settings into the incoming <c>WM_MOUSEWHEEL</c> deltas.
+    /// </summary>
+    private const double HighResPixelsPerDetent = 28.0;
+
     // ── Per-ScrollViewer state ────────────────────────────────────────────────
 
     private sealed class ScrollState
@@ -182,8 +190,9 @@ public static class SmoothScroll
         if (isHighRes)
         {
             StopMomentum(sv, state);
-            // Direct pixel movement — same distance-per-unit as the momentum path.
-            double px = -(delta / 120.0) * ResolveScrollDistance(sv, 1.0);
+            // Precision touchpads already bake OS scroll speed & acceleration into delta,
+            // so scale directly with HighResPixelsPerDetent rather than WheelScrollLines.
+            double px = -(delta / 120.0) * HighResPixelsPerDetent;
             sv.ScrollToVerticalOffset(Math.Clamp(sv.VerticalOffset + px, 0, sv.ScrollableHeight));
             e.Handled = true;
             return;
