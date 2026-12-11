@@ -107,7 +107,7 @@ Or open the folder in Visual Studio and press F5.
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-That produces a single ~77 MB `TaskbarMediaWidget.exe` in `publish\` with the .NET runtime and
+That produces a single ~77 MB `Echo Flyout.exe` in `publish\` with the .NET runtime and
 WPF's native libraries embedded. Copy that one file anywhere and run it — no install, no runtime
 prerequisite. (`IncludeNativeLibrariesForSelfExtract` is what folds in `wpfgfx_cor3.dll`,
 `PresentationNative_cor3.dll` and friends; without it they sit loose next to the exe.)
@@ -116,11 +116,11 @@ prerequisite. (`IncludeNativeLibrariesForSelfExtract` is what folds in `wpfgfx_c
 
 | Launched as | What happens |
 |---|---|
-| `TaskbarMediaWidget.exe` | Dashboard opens, tray icon appears, widget runs per saved settings |
-| `TaskbarMediaWidget.exe --startup` | **Silent** — tray icon and widget only, no dashboard |
+| `Echo Flyout.exe` | Dashboard opens, tray icon appears, widget runs per saved settings |
+| `Echo Flyout.exe --startup` | **Silent** — tray icon and widget only, no dashboard |
 | Launched again while running | No second instance; the running one surfaces its dashboard |
 
-Turning on **Start with Windows** (System page) writes `"<path>\TaskbarMediaWidget.exe" --startup`
+Turning on **Start with Windows** (System page) writes `"<path>\Echo Flyout.exe" --startup`
 to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. That's the whole point of the `--startup`
 flag: at boot you get the widget behaving exactly as you left it, with no window in your face and
 nothing to re-enable.
